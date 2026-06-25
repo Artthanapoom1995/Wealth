@@ -478,22 +478,62 @@ $('#admin').addEventListener('click', (e) => { if (e.target.id === 'admin') $('#
 $('#save-all').addEventListener('click', saveAll);
 document.addEventListener('keydown', (e) => { if (e.key === 'Escape') $('#admin').classList.remove('open'); });
 
-// Boot: load dashboard, manage the loading/error overlay (handles Render
-// free-tier cold starts gracefully — first request can take ~30s).
-async function boot() {
+// Boot: check session → (login if needed) → load dashboard. Manages the
+// loading/error/login overlay and Render free-tier cold starts gracefully.
+let AUTH = { authRequired: false, authed: true };
+
+function showBoot(mode) { // 'loading' | 'error' | 'login'
   const el = $('#boot');
-  el.classList.remove('error');
-  el.querySelector('.msg').textContent = 'กำลังโหลดข้อมูล…';
+  el.style.display = 'flex';
+  el.classList.remove('hide', 'error', 'login');
+  if (mode === 'error') el.classList.add('error');
+  else if (mode === 'login') el.classList.add('login');
+}
+
+async function boot() {
+  showBoot('loading');
+  $('#boot .msg').textContent = 'กำลังโหลดข้อมูล…';
   try {
+    AUTH = await api.get('/session');
+    if (AUTH.authRequired && !AUTH.authed) {
+      showBoot('login');
+      setTimeout(() => $('#login-pw').focus(), 60);
+      return;
+    }
     await loadDashboard();
-    el.classList.add('hide');
-    setTimeout(() => { el.style.display = 'none'; }, 400);
+    $('#logout-btn').style.display = AUTH.authRequired ? '' : 'none';
+    $('#boot').classList.add('hide');
+    setTimeout(() => { $('#boot').style.display = 'none'; }, 400);
   } catch (e) {
     console.error(e);
     $('#boot-err-msg').textContent = e.message || 'เซิร์ฟเวอร์ไม่ตอบสนอง';
-    el.classList.add('error');
+    showBoot('error');
   }
 }
-$('#boot-retry').addEventListener('click', () => { $('#boot').style.display = 'flex'; boot(); });
+
+async function doLogin(e) {
+  if (e) e.preventDefault();
+  const btn = $('#login-btn'), err = $('#login-err');
+  err.textContent = '';
+  btn.disabled = true; btn.style.opacity = '.6'; btn.textContent = 'กำลังเข้าสู่ระบบ…';
+  try {
+    await api.send('POST', '/login', { password: $('#login-pw').value });
+    $('#login-pw').value = '';
+    await boot();
+  } catch (ex) {
+    err.textContent = ex.message || 'เข้าสู่ระบบไม่สำเร็จ';
+  } finally {
+    btn.disabled = false; btn.style.opacity = ''; btn.textContent = 'เข้าสู่ระบบ';
+  }
+}
+
+async function doLogout() {
+  try { await api.send('POST', '/logout'); } catch (e) {}
+  location.reload();
+}
+
+$('#boot-login').addEventListener('submit', doLogin);
+$('#logout-btn').addEventListener('click', doLogout);
+$('#boot-retry').addEventListener('click', boot);
 
 boot();

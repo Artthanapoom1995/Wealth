@@ -25,6 +25,12 @@ npm start        # http://localhost:3000
 | `public/index.html` | หน้า dashboard (responsive) |
 | `public/app.js` | เรนเดอร์กราฟ (ApexCharts) + หน้าจัดการข้อมูล (CRUD) |
 
+## ความปลอดภัย (login)
+
+ตั้ง env `DASHBOARD_PASSWORD` เพื่อล็อกเว็บด้วยรหัสผ่าน (session cookie แบบ HMAC-signed)
+- ไม่ตั้ง → เปิดให้ทุกคนเข้าได้ (สะดวกตอน dev ในเครื่อง)
+- ตั้งเมื่อไหร่ → ต้องล็อกอินก่อนถึงจะเห็น/แก้ข้อมูล · ปุ่ม "ออกจากระบบ" อยู่ในหน้าจัดการข้อมูล
+
 ## Deploy ขึ้นเว็บจริง (ฟรี)
 
 ดู [DEPLOY.md](DEPLOY.md) — Render (host) + Turso (database) ทั้งคู่ฟรี ไม่ต้องใช้บัตรเครดิต

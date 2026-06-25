@@ -51,6 +51,10 @@ git push -u origin main
    |---|---|
    | `TURSO_DATABASE_URL` | URL จากขั้นที่ 2 (`libsql://...`) |
    | `TURSO_AUTH_TOKEN` | Token จากขั้นที่ 2 |
+   | `DASHBOARD_PASSWORD` | ตั้งรหัสผ่านเอง — สำหรับล็อกอินเข้าดู/แก้ข้อมูล |
+   | `SESSION_SECRET` | (ไม่บังคับ) สตริงสุ่มยาวๆ เพิ่มความปลอดภัยของ session |
+
+   > 🔒 **สำคัญ:** ถ้าไม่ตั้ง `DASHBOARD_PASSWORD` ใครมีลิงก์ก็เข้าดู/แก้ข้อมูลการเงินคุณได้ — แนะนำให้ตั้งเสมอเมื่อขึ้นเว็บจริง
 
 5. กด **Create Web Service** → รอ build ~2-3 นาที
 6. เสร็จแล้วจะได้ลิงก์ เช่น `https://wealth-dashboard-xxxx.onrender.com`

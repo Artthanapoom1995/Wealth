@@ -13,3 +13,7 @@ services:
         sync: false   # set in dashboard (secret)
       - key: TURSO_AUTH_TOKEN
         sync: false   # set in dashboard (secret)
+      - key: DASHBOARD_PASSWORD
+        sync: false   # set in dashboard — locks the site behind a login
+      - key: SESSION_SECRET
+        generateValue: true   # Render auto-generates a random secret

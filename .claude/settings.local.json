@@ -17,7 +17,9 @@
       "Bash(gh auth *)",
       "Bash(gh --version)",
       "PowerShell(npm install compression 2>&1)",
-      "Bash(git -c commit.gpgsign=false commit -q -m 'Production hardening: validation, security headers, compression, health check, PWA icons, loading/error UI *)"
+      "Bash(git -c commit.gpgsign=false commit -q -m 'Production hardening: validation, security headers, compression, health check, PWA icons, loading/error UI *)",
+      "PowerShell($env:DASHBOARD_PASSWORD='secret123'; $env:PORT='3010'; node server.js)",
+      "Bash(git -c commit.gpgsign=false commit -q -m 'Add opt-in password login \\(HMAC session cookie\\) *)"
     ]
   }
 }

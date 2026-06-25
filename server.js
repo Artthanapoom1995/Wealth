@@ -1,5 +1,6 @@
 'use strict';
 const path = require('path');
+const crypto = require('crypto');
 const express = require('express');
 const compression = require('compression');
 const { all, get, run, ensureSchema, isRemote, url } = require('./db');
@@ -38,6 +39,62 @@ app.use((_req, res, next) => {
 app.use(compression());
 app.use(express.json({ limit: '512kb' }));
 app.use(express.static(path.join(__dirname, 'public'), { etag: true, maxAge: '1h' }));
+
+// ----------------------------------------------------------------------------
+// Authentication (opt-in). Set DASHBOARD_PASSWORD to lock the dashboard.
+// With no password set, the API is open (handy for local dev) but we warn.
+// Static files (the empty HTML shell) stay public; all data lives behind /api.
+// ----------------------------------------------------------------------------
+const AUTH_PASSWORD = process.env.DASHBOARD_PASSWORD || '';
+const AUTH_ENABLED = !!AUTH_PASSWORD;
+const SIGNING_KEY = process.env.SESSION_SECRET || AUTH_PASSWORD || 'dev-insecure-key';
+const SESSION_TTL_MS = 1000 * 60 * 60 * 24 * 30; // 30 days
+
+const b64 = (s) => Buffer.from(s).toString('base64url');
+const sign = (data) => crypto.createHmac('sha256', SIGNING_KEY).update(data).digest('base64url');
+function makeToken() {
+  const payload = b64(JSON.stringify({ exp: Date.now() + SESSION_TTL_MS }));
+  return payload + '.' + sign(payload);
+}
+function validToken(tok) {
+  if (!tok || tok.indexOf('.') < 0) return false;
+  const [p, s] = tok.split('.');
+  const expected = sign(p);
+  if (s.length !== expected.length || !crypto.timingSafeEqual(Buffer.from(s), Buffer.from(expected))) return false;
+  try { return JSON.parse(Buffer.from(p, 'base64url').toString()).exp > Date.now(); } catch { return false; }
+}
+function parseCookies(req) {
+  return (req.headers.cookie || '').split(';').reduce((acc, c) => {
+    const i = c.indexOf('='); if (i < 0) return acc;
+    acc[c.slice(0, i).trim()] = decodeURIComponent(c.slice(i + 1).trim()); return acc;
+  }, {});
+}
+const isAuthed = (req) => !AUTH_ENABLED || validToken(parseCookies(req).sid);
+const isHttps = (req) => req.secure || req.headers['x-forwarded-proto'] === 'https';
+
+app.get('/api/session', (req, res) => res.json({ authRequired: AUTH_ENABLED, authed: isAuthed(req) }));
+
+app.post('/api/login', (req, res) => {
+  if (!AUTH_ENABLED) return res.json({ ok: true, authRequired: false });
+  const pw = Buffer.from(String((req.body && req.body.password) || ''));
+  const expected = Buffer.from(AUTH_PASSWORD);
+  const ok = pw.length === expected.length && crypto.timingSafeEqual(pw, expected);
+  if (!ok) return res.status(401).json({ error: 'รหัสผ่านไม่ถูกต้อง' });
+  res.setHeader('Set-Cookie',
+    `sid=${makeToken()}; HttpOnly; SameSite=Lax; Path=/; Max-Age=${Math.floor(SESSION_TTL_MS / 1000)}${isHttps(req) ? '; Secure' : ''}`);
+  res.json({ ok: true });
+});
+
+app.post('/api/logout', (req, res) => {
+  res.setHeader('Set-Cookie', `sid=; HttpOnly; SameSite=Lax; Path=/; Max-Age=0${isHttps(req) ? '; Secure' : ''}`);
+  res.json({ ok: true });
+});
+
+// Guard everything else under /api (login/logout/session are already handled).
+app.use('/api', (req, res, next) => {
+  if (isAuthed(req)) return next();
+  res.status(401).json({ error: 'unauthorized' });
+});
 
 // ----------------------------------------------------------------------------
 // Field specs (drive both SQL and validation/coercion)
@@ -296,6 +353,10 @@ app.use((err, _req, res, _next) => {
     app.listen(PORT, () => {
       console.log(`Wealth Dashboard running →  http://localhost:${PORT}`);
       console.log(`[boot] database: ${isRemote ? 'Turso (' + url + ')' : 'local SQLite file'}`);
+      console.log(`[boot] auth: ${AUTH_ENABLED ? 'ENABLED (password protected)' : 'DISABLED'}`);
+      if (!AUTH_ENABLED && isRemote) {
+        console.warn('[boot] ⚠  Running on a cloud database with NO password — set DASHBOARD_PASSWORD to protect your data.');
+      }
     });
   } catch (e) {
     console.error('[boot] FAILED to start:', e);
