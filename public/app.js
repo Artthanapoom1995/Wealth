@@ -319,6 +319,23 @@ const RESOURCES = {
 
 let adminState = {}; // resource -> { rows: [...], deleted: Set }
 let activeTab = 'snapshots';
+let adminDirty = false;
+
+function markDirty() {
+  adminDirty = true;
+  const btn = $('#save-all');
+  if (btn && !btn.dataset.dirty) { btn.dataset.dirty = '1'; btn.textContent = '💾 บันทึก •'; }
+}
+function clearDirty() {
+  adminDirty = false;
+  const btn = $('#save-all');
+  if (btn) { delete btn.dataset.dirty; btn.textContent = '💾 บันทึกทั้งหมด'; }
+}
+function closeAdmin() {
+  if (adminDirty && !confirm('มีการแก้ไขที่ยังไม่ได้บันทึก ต้องการปิดและทิ้งการแก้ไขไหม?')) return;
+  clearDirty();
+  $('#admin').classList.remove('open');
+}
 
 const monthToInput = (m) => (m ? m.slice(0, 7) : '');           // 'YYYY-MM-01' -> 'YYYY-MM'
 const inputToMonth = (v) => (v ? v + '-01' : '');               // 'YYYY-MM'   -> 'YYYY-MM-01'
@@ -333,6 +350,7 @@ async function openAdmin() {
   $('#tabs').innerHTML = ids.map((id) => `<div class="tab" data-tab="${id}">${RESOURCES[id].title}</div>`).join('') +
     `<div class="tab" data-tab="settings">ตั้งค่า</div>`;
   $('#tabs').querySelectorAll('.tab').forEach((t) => t.addEventListener('click', () => { activeTab = t.dataset.tab; renderAdmin(); }));
+  clearDirty();
   $('#admin').classList.add('open');
   renderAdmin();
 }
@@ -366,11 +384,12 @@ function renderAdmin() {
   body.innerHTML = '';
   body.appendChild(wrap);
 
-  wrap.querySelector('#add-row').addEventListener('click', () => { st.rows.push(cfg.blank()); renderAdmin(); });
+  wrap.querySelector('#add-row').addEventListener('click', () => { st.rows.push(cfg.blank()); markDirty(); renderAdmin(); });
   wrap.querySelectorAll('[data-del]').forEach((b) => b.addEventListener('click', () => {
     const i = +b.dataset.del; const row = st.rows[i];
+    if (row && row.id && !confirm('ลบรายการนี้? (จะมีผลเมื่อกดบันทึก)')) return;
     if (row && row.id) st.deleted.add(row.id);
-    st.rows.splice(i, 1); renderAdmin();
+    st.rows.splice(i, 1); markDirty(); renderAdmin();
   }));
   wrap.querySelectorAll('[data-field]').forEach((el) => el.addEventListener('input', () => {
     const i = +el.dataset.idx, key = el.dataset.field, f = cfg.fields.find((x) => x.key === key);
@@ -379,6 +398,7 @@ function renderAdmin() {
     else if (f.type === 'number') v = v === '' ? 0 : Number(v);
     else if (f.type === 'int') v = v === '' ? 0 : parseInt(v, 10);
     st.rows[i][key] = v;
+    markDirty();
   }));
 }
 
@@ -437,6 +457,7 @@ function renderSettings() {
       accent: $('#m-accent', wrap).value,
       show_projection: $('#m-proj', wrap).value,
     });
+    markDirty();
   };
   wrap.querySelectorAll('input,select').forEach((el) => el.addEventListener('input', sync));
   return wrap;
@@ -444,7 +465,6 @@ function renderSettings() {
 
 async function saveAll() {
   const btn = $('#save-all');
-  const label = btn.textContent;
   btn.disabled = true; btn.style.opacity = '.6'; btn.style.cursor = 'wait'; btn.textContent = '⏳ กำลังบันทึก…';
   try {
     for (const id of Object.keys(RESOURCES)) {
@@ -459,13 +479,15 @@ async function saveAll() {
       st.deleted.clear();
     }
     await api.send('PUT', '/meta', adminState.meta.rows[0]);
+    clearDirty();
     toast('บันทึกเรียบร้อย ✓');
     await loadDashboard();
   } catch (e) {
     toast('บันทึกไม่สำเร็จ: ' + e.message);
     console.error(e);
   } finally {
-    btn.disabled = false; btn.style.opacity = ''; btn.style.cursor = ''; btn.textContent = label;
+    btn.disabled = false; btn.style.opacity = ''; btn.style.cursor = '';
+    btn.textContent = adminDirty ? '💾 บันทึก •' : '💾 บันทึกทั้งหมด';
   }
 }
 
@@ -473,10 +495,11 @@ async function saveAll() {
 // Wire up
 // ---------------------------------------------------------------------------
 $('#open-admin').addEventListener('click', openAdmin);
-$('#close-admin').addEventListener('click', () => $('#admin').classList.remove('open'));
-$('#admin').addEventListener('click', (e) => { if (e.target.id === 'admin') $('#admin').classList.remove('open'); });
+$('#close-admin').addEventListener('click', closeAdmin);
+$('#admin').addEventListener('click', (e) => { if (e.target.id === 'admin') closeAdmin(); });
 $('#save-all').addEventListener('click', saveAll);
-document.addEventListener('keydown', (e) => { if (e.key === 'Escape') $('#admin').classList.remove('open'); });
+document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && $('#admin').classList.contains('open')) closeAdmin(); });
+window.addEventListener('beforeunload', (e) => { if (adminDirty) { e.preventDefault(); e.returnValue = ''; } });
 
 // Boot: check session → (login if needed) → load dashboard. Manages the
 // loading/error/login overlay and Render free-tier cold starts gracefully.

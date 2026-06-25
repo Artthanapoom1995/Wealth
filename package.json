@@ -10,7 +10,8 @@
   "scripts": {
     "start": "node server.js",
     "seed": "node db/seed.js",
-    "reset": "node db/seed.js --force"
+    "reset": "node db/seed.js --force",
+    "test": "node test/smoke.js"
   },
   "dependencies": {
     "@libsql/client": "^0.14.0",

@@ -38,7 +38,15 @@ app.use((_req, res, next) => {
 
 app.use(compression());
 app.use(express.json({ limit: '512kb' }));
-app.use(express.static(path.join(__dirname, 'public'), { etag: true, maxAge: '1h' }));
+// Revalidate HTML/JS/CSS on every load (etag → cheap 304s) so updates ship
+// immediately; long-cache only the rarely-changing images.
+app.use(express.static(path.join(__dirname, 'public'), {
+  etag: true,
+  setHeaders: (res, filePath) => {
+    if (/\.(png|svg|ico|webmanifest)$/i.test(filePath)) res.setHeader('Cache-Control', 'public, max-age=86400');
+    else res.setHeader('Cache-Control', 'no-cache');
+  },
+}));
 
 // ----------------------------------------------------------------------------
 // Authentication (opt-in). Set DASHBOARD_PASSWORD to lock the dashboard.

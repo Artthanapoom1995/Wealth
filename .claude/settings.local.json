@@ -19,7 +19,9 @@
       "PowerShell(npm install compression 2>&1)",
       "Bash(git -c commit.gpgsign=false commit -q -m 'Production hardening: validation, security headers, compression, health check, PWA icons, loading/error UI *)",
       "PowerShell($env:DASHBOARD_PASSWORD='secret123'; $env:PORT='3010'; node server.js)",
-      "Bash(git -c commit.gpgsign=false commit -q -m 'Add opt-in password login \\(HMAC session cookie\\) *)"
+      "Bash(git -c commit.gpgsign=false commit -q -m 'Add opt-in password login \\(HMAC session cookie\\) *)",
+      "PowerShell(npm test)",
+      "Bash(git -c commit.gpgsign=false commit -q -m 'Completeness: e2e test suite, unsaved-changes guard, correct cache strategy *)"
     ]
   }
 }

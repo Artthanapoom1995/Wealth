@@ -4,8 +4,10 @@ const fs = require('fs');
 const { createClient } = require('@libsql/client');
 
 // In production set TURSO_DATABASE_URL (+ TURSO_AUTH_TOKEN) → uses Turso cloud.
-// Locally, with neither set, it falls back to a plain SQLite file.
-const url = process.env.TURSO_DATABASE_URL || 'file:' + path.join(__dirname, 'wealth.db');
+// Locally, with neither set, it falls back to a plain SQLite file
+// (override the path with SQLITE_FILE — used by the test suite).
+const localFile = process.env.SQLITE_FILE || path.join(__dirname, 'wealth.db');
+const url = process.env.TURSO_DATABASE_URL || 'file:' + localFile;
 const authToken = process.env.TURSO_AUTH_TOKEN || undefined;
 const isRemote = !!process.env.TURSO_DATABASE_URL;
 
