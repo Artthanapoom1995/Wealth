@@ -1,0 +1,35 @@
+# พอร์ตของภูมิ — Wealth Dashboard
+
+แดชบอร์ดสรุปการเงินส่วนตัว (Net worth, กระแสเงินสด, รายรับ/จ่าย, สัดส่วนสินทรัพย์,
+waterfall, candlestick, เป้าหมายการออม) — Node + Express + libSQL/SQLite,
+แก้ไขข้อมูลได้เต็มรูปแบบผ่านหน้า "จัดการข้อมูล" และเปิดบนมือถือ/ไอโฟนได้สวยงาม
+
+## รันในเครื่อง
+
+```bash
+npm install
+npm start        # http://localhost:3000
+```
+
+ครั้งแรกจะใส่ข้อมูลตัวอย่างให้อัตโนมัติ (เก็บใน `db/wealth.db`)
+- `npm run reset` — ล้างแล้วใส่ข้อมูลตัวอย่างใหม่
+
+## โครงสร้าง
+
+| ไฟล์ | หน้าที่ |
+|---|---|
+| `server.js` | Express — REST API (`/api/*`) + เสิร์ฟหน้าเว็บ |
+| `db/schema.sql` | ตาราง: snapshots, yearly, candles, budget, goals, meta |
+| `db/index.js` | libSQL client (ไฟล์ในเครื่อง หรือ Turso ผ่าน env) |
+| `db/seed.js` | ข้อมูลตัวอย่าง + auto-seed ตอนบูตถ้า DB ว่าง |
+| `public/index.html` | หน้า dashboard (responsive) |
+| `public/app.js` | เรนเดอร์กราฟ (ApexCharts) + หน้าจัดการข้อมูล (CRUD) |
+
+## Deploy ขึ้นเว็บจริง (ฟรี)
+
+ดู [DEPLOY.md](DEPLOY.md) — Render (host) + Turso (database) ทั้งคู่ฟรี ไม่ต้องใช้บัตรเครดิต
+
+## REST API
+
+`GET /api/dashboard` (ข้อมูลรวม + KPI) · และ CRUD ครบที่
+`/api/snapshots` · `/api/yearly` · `/api/candles` · `/api/budget` · `/api/goals` · `/api/meta`

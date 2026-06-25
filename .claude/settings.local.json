@@ -1,0 +1,19 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(ls -la \"C:/Users/Artth/Desktop/พอร์ต Art\" 2>&1; echo \"---DOWNLOADS---\"; ls -la \"C:/Users/Artth/Downloads\" 2>&1 | grep -i zip)",
+      "Bash(find \"C:/Users/Artth\" -maxdepth 4 -iname \"untitled*.zip\" 2>/dev/null; echo \"---\"; find \"C:/Users/Artth/Desktop\" -maxdepth 3 -iname \"*.zip\" 2>/dev/null)",
+      "PowerShell(Write-Output \"node: $\\(\\(Get-Command node -ErrorAction SilentlyContinue\\).Source\\)\"; if \\(Get-Command node -ErrorAction SilentlyContinue\\) { node -v }; Write-Output \"npm: $\\(\\(Get-Command npm -ErrorAction SilentlyContinue\\).Source\\)\"; if \\(Get-Command npm -ErrorAction SilentlyContinue\\) { npm -v }; Write-Output \"python: $\\(\\(Get-Command python -ErrorAction SilentlyContinue\\).Source\\)\"; if \\(Get-Command python -ErrorAction SilentlyContinue\\) { python --version }; Write-Output \"git: $\\(\\(Get-Command git -ErrorAction SilentlyContinue\\).Source\\)\")",
+      "PowerShell(npm install)",
+      "PowerShell(node server.js)",
+      "mcp__Claude_Preview__preview_start",
+      "PowerShell(npm uninstall better-sqlite3 2>&1)",
+      "PowerShell(npm install @libsql/client@^0.14.0 2>&1)",
+      "Bash(exit 1)",
+      "Bash(git init *)",
+      "Bash(git config *)",
+      "Bash(git add *)",
+      "Bash(git -c commit.gpgsign=false commit -q -m 'Wealth Dashboard: Express + libSQL/Turso, CRUD admin, mobile-responsive *)"
+    ]
+  }
+}

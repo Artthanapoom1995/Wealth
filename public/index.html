@@ -1,0 +1,234 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>พอร์ตของภูมิ · Wealth Overview</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Anuphan:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
+<script src="https://cdn.jsdelivr.net/npm/apexcharts@3.49.1/dist/apexcharts.min.js"></script>
+<style>
+  *{box-sizing:border-box}
+  html,body{margin:0;padding:0}
+  body{font-family:'Anuphan',sans-serif;background:#F5F6F9}
+  .grotesk{font-family:'Space Grotesk','Anuphan',sans-serif}
+  .apexcharts-tooltip{font-family:'Anuphan',sans-serif!important;border:1px solid #EEF0F4!important;box-shadow:0 8px 28px -8px rgba(16,24,40,.18)!important;border-radius:12px!important}
+  .apexcharts-tooltip-title{font-family:'Anuphan',sans-serif!important;font-weight:700!important}
+  .apexcharts-legend-text{font-family:'Anuphan',sans-serif!important;color:#475569!important}
+  @keyframes riseIn{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+
+  /* ---- Mobile / iPhone responsive tuning ---- */
+  @media (max-width:640px){
+    .page{padding:16px max(14px,env(safe-area-inset-left)) calc(40px + env(safe-area-inset-bottom)) max(14px,env(safe-area-inset-right))!important;gap:16px!important}
+    .topbar{gap:12px!important}
+    .topbar #owner-name{font-size:22px!important}
+    .topbar .right{width:100%!important;flex-wrap:wrap!important}
+    #open-admin{margin-left:auto!important}
+    .hero{padding:22px 20px!important;border-radius:20px!important}
+    #hero-net{font-size:40px!important}
+    .hero-stats{gap:14px 22px!important}
+    .hero-stats > div{border-left:none!important;padding-left:0!important}
+    .hero-stats .grotesk{font-size:18px!important}
+    #kpis{grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:10px!important}
+    #kpis .card{padding:14px!important;border-radius:14px!important}
+    #kpis .grotesk{font-size:20px!important}
+    .card{border-radius:18px!important}
+    #chart-networth{height:340px!important}
+    #chart-trend,#chart-incexp,#chart-alloc,#chart-waterfall{height:280px!important}
+    #chart-candle{height:300px!important}
+    #goals{gap:18px!important}
+    .drawer-head{padding:14px 16px!important}
+    .tabs{padding:12px 14px 0!important}
+    .drawer-body{padding:16px 14px calc(40px + env(safe-area-inset-bottom))!important}
+    #save-all{font-size:12px!important;padding:8px 12px!important}
+  }
+  @media (max-width:339px){
+    #hero-net{font-size:34px!important}
+    #kpis{grid-template-columns:1fr!important}
+  }
+
+  .card{background:#fff;border:1px solid #ECEEF2;border-radius:22px;box-shadow:0 1px 2px rgba(16,24,40,.04),0 14px 34px -18px rgba(16,24,40,.12)}
+  .chip{display:inline-flex;align-items:center;gap:6px;background:#fff;border:1px solid #ECEEF2;color:#475569;font-size:13px;font-weight:600;padding:8px 13px;border-radius:999px;box-shadow:0 1px 2px rgba(16,24,40,.04)}
+  .badge{margin-top:11px;display:inline-flex;align-items:center;gap:5px;font-size:12px;font-weight:700;padding:3px 9px;border-radius:999px}
+  .badge.up{background:#E7F8F0;color:#0E9F6E}
+  .badge.down{background:#FDECEC;color:#E5484D}
+  .btn{font-family:inherit;cursor:pointer;border:none;border-radius:999px;font-weight:700;font-size:13px;padding:9px 16px;transition:filter .15s,transform .05s}
+  .btn:active{transform:translateY(1px)}
+  .btn-primary{background:linear-gradient(135deg,#5B5BD6,#4338CA);color:#fff;box-shadow:0 8px 20px -10px rgba(67,56,202,.7)}
+  .btn-primary:hover{filter:brightness(1.06)}
+  .btn-ghost{background:#fff;border:1px solid #ECEEF2;color:#475569;box-shadow:0 1px 2px rgba(16,24,40,.04)}
+  .btn-ghost:hover{background:#F7F8FB}
+  .btn-sm{padding:6px 12px;font-size:12px}
+  .btn-danger{background:#FDECEC;color:#E5484D}
+  .btn-danger:hover{filter:brightness(.97)}
+
+  /* ---- Admin overlay ---- */
+  .overlay{position:fixed;inset:0;background:rgba(15,23,42,.42);backdrop-filter:blur(3px);z-index:1000;display:none;align-items:stretch;justify-content:flex-end}
+  .overlay.open{display:flex;animation:riseIn .2s ease both}
+  .drawer{width:min(960px,100%);background:#F5F6F9;height:100%;overflow:auto;box-shadow:-20px 0 60px -20px rgba(16,24,40,.4);display:flex;flex-direction:column}
+  .drawer-head{position:sticky;top:0;z-index:2;background:#fff;border-bottom:1px solid #ECEEF2;padding:18px 24px;display:flex;align-items:center;justify-content:space-between;gap:12px}
+  .drawer-body{padding:20px 24px 60px;display:flex;flex-direction:column;gap:18px}
+  .tabs{display:flex;gap:6px;flex-wrap:wrap;padding:14px 24px 0}
+  .tab{cursor:pointer;border:1px solid #ECEEF2;background:#fff;color:#475569;font-weight:600;font-size:13px;padding:8px 14px;border-radius:999px}
+  .tab.active{background:#5B5BD6;color:#fff;border-color:#5B5BD6}
+  .close-x{cursor:pointer;width:34px;height:34px;border-radius:50%;border:1px solid #ECEEF2;background:#fff;font-size:18px;color:#64748B;line-height:1}
+
+  table.grid{width:100%;border-collapse:collapse;font-size:13px}
+  table.grid th{text-align:left;color:#8A93A2;font-weight:600;font-size:12px;padding:8px 10px;border-bottom:1px solid #ECEEF2;white-space:nowrap}
+  table.grid td{padding:6px 10px;border-bottom:1px solid #F2F4F7;vertical-align:middle}
+  table.grid input,table.grid select{font-family:inherit;font-size:13px;width:100%;min-width:74px;border:1px solid #E3E7EE;border-radius:8px;padding:7px 8px;background:#fff;color:#0F172A}
+  table.grid input:focus,table.grid select:focus{outline:none;border-color:#5B5BD6;box-shadow:0 0 0 3px rgba(91,91,214,.12)}
+  .row-actions{display:flex;gap:6px;justify-content:flex-end}
+  .muted{color:#8A93A2;font-size:12.5px}
+  .toast{position:fixed;bottom:22px;left:50%;transform:translateX(-50%);background:#0F172A;color:#fff;font-size:13px;font-weight:600;padding:11px 18px;border-radius:999px;box-shadow:0 12px 30px -10px rgba(16,24,40,.5);z-index:2000;opacity:0;pointer-events:none;transition:opacity .2s}
+  .toast.show{opacity:1}
+  .section-title{font-size:16px;font-weight:700;color:#0F172A}
+  .field-row{display:flex;gap:10px;flex-wrap:wrap;align-items:flex-end}
+  .field{display:flex;flex-direction:column;gap:5px}
+  .field label{font-size:12px;color:#8A93A2;font-weight:600}
+  .field input,.field select{font-family:inherit;font-size:13px;border:1px solid #E3E7EE;border-radius:8px;padding:8px 9px;background:#fff;color:#0F172A}
+</style>
+</head>
+<body>
+<div style="min-height:100vh;background:#F5F6F9;background-image:radial-gradient(1200px 500px at 18% -8%,#E9EBFA 0%,rgba(245,246,249,0) 55%);font-family:'Anuphan',sans-serif;color:#0F172A;-webkit-font-smoothing:antialiased">
+  <div class="page" style="max-width:1280px;margin:0 auto;padding:30px 24px 64px;display:flex;flex-direction:column;gap:22px">
+
+    <div class="topbar" style="display:flex;align-items:flex-end;justify-content:space-between;gap:16px;flex-wrap:wrap">
+      <div>
+        <div style="font-size:12.5px;color:#8A93A2;font-weight:600;letter-spacing:.06em;text-transform:uppercase">ภาพรวมการเงิน · Wealth Overview</div>
+        <div id="owner-name" style="font-size:26px;font-weight:800;color:#0F172A;letter-spacing:-.02em;margin-top:3px">—</div>
+      </div>
+      <div class="right" style="display:flex;gap:8px;align-items:center">
+        <span class="chip" id="chip-range">📅 —</span>
+        <span class="chip" id="chip-ccy">฿ THB</span>
+        <button class="btn btn-primary" id="open-admin">✏️ จัดการข้อมูล</button>
+      </div>
+    </div>
+
+    <div class="hero" style="position:relative;overflow:hidden;border-radius:26px;padding:30px 32px;color:#fff;background:linear-gradient(135deg,#5B5BD6 0%,#4338CA 52%,#312E81 100%);box-shadow:0 26px 50px -20px rgba(67,56,202,.55);animation:riseIn .5s ease both">
+      <div style="position:absolute;top:-70px;right:-30px;width:280px;height:280px;border-radius:50%;background:radial-gradient(circle,rgba(255,255,255,.20),rgba(255,255,255,0) 70%)"></div>
+      <div style="position:absolute;bottom:-90px;left:32%;width:240px;height:240px;border-radius:50%;background:radial-gradient(circle,rgba(168,85,247,.40),rgba(168,85,247,0) 70%)"></div>
+      <div style="position:relative;display:flex;flex-wrap:wrap;gap:30px;justify-content:space-between;align-items:flex-end">
+        <div>
+          <div style="font-size:14px;opacity:.85;font-weight:600">มูลค่าสุทธิทั้งหมด (Net Worth)</div>
+          <div id="hero-net" class="grotesk" style="font-size:56px;font-weight:700;letter-spacing:-.03em;line-height:1.02;margin-top:8px">—</div>
+          <div style="display:flex;align-items:center;gap:11px;margin-top:14px;flex-wrap:wrap">
+            <span id="hero-growth" style="display:inline-flex;align-items:center;gap:6px;background:rgba(255,255,255,.20);backdrop-filter:blur(6px);font-size:13.5px;font-weight:700;padding:5px 12px;border-radius:999px">—</span>
+            <span id="hero-asof" style="opacity:.82;font-size:13px">—</span>
+          </div>
+        </div>
+        <div class="hero-stats" style="display:flex;gap:30px;flex-wrap:wrap">
+          <div>
+            <div style="opacity:.82;font-size:12.5px;font-weight:600">สินทรัพย์รวม</div>
+            <div id="hero-assets" class="grotesk" style="font-size:23px;font-weight:700;margin-top:3px">—</div>
+          </div>
+          <div style="border-left:1px solid rgba(255,255,255,.22);padding-left:30px">
+            <div style="opacity:.82;font-size:12.5px;font-weight:600">หนี้สินรวม</div>
+            <div id="hero-debt" class="grotesk" style="font-size:23px;font-weight:700;margin-top:3px">—</div>
+          </div>
+          <div style="border-left:1px solid rgba(255,255,255,.22);padding-left:30px">
+            <div style="opacity:.82;font-size:12.5px;font-weight:600">คาดการณ์ปี 2030</div>
+            <div id="hero-proj" class="grotesk" style="font-size:23px;font-weight:700;margin-top:3px">—</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div id="kpis" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:14px"></div>
+
+    <div class="card" style="padding:22px 22px 14px">
+      <div style="display:flex;align-items:flex-start;justify-content:space-between;gap:12px;margin-bottom:8px;padding:0 2px">
+        <div>
+          <div style="font-size:17px;font-weight:700;color:#0F172A;letter-spacing:-.01em">การเติบโตของความมั่งคั่ง</div>
+          <div style="font-size:12.5px;color:#8A93A2;margin-top:2px">สินทรัพย์สะสมรายเดือน 2022 → 2030 · แถบเทา = ช่วงคาดการณ์</div>
+        </div>
+        <div id="growth-pill" class="grotesk" style="font-size:13px;font-weight:700;color:#0E9F6E;background:#E7F8F0;padding:5px 11px;border-radius:999px">—</div>
+      </div>
+      <div id="chart-networth" style="height:430px;width:100%"></div>
+    </div>
+
+    <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(460px,1fr));gap:22px">
+      <div class="card" style="padding:22px 22px 14px">
+        <div style="margin-bottom:6px;padding:0 2px">
+          <div style="font-size:17px;font-weight:700;color:#0F172A;letter-spacing:-.01em">กระแสเงินสดสุทธิรายเดือน</div>
+          <div style="font-size:12.5px;color:#8A93A2;margin-top:2px">เงินเหลือเก็บต่อเดือน · movement ถึงปี 2030</div>
+        </div>
+        <div id="chart-trend" style="height:300px;width:100%"></div>
+      </div>
+      <div class="card" style="padding:22px 22px 14px">
+        <div style="margin-bottom:6px;padding:0 2px">
+          <div style="font-size:17px;font-weight:700;color:#0F172A;letter-spacing:-.01em">รายรับ vs รายจ่าย รายปี</div>
+          <div style="font-size:12.5px;color:#8A93A2;margin-top:2px">เปรียบเทียบทั้งปี + เงินออมสุทธิ (เส้น)</div>
+        </div>
+        <div id="chart-incexp" style="height:300px;width:100%"></div>
+      </div>
+    </div>
+
+    <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(460px,1fr));gap:22px">
+      <div class="card" style="padding:22px 22px 14px">
+        <div style="margin-bottom:6px;padding:0 2px">
+          <div style="font-size:17px;font-weight:700;color:#0F172A;letter-spacing:-.01em">สัดส่วนสินทรัพย์</div>
+          <div style="font-size:12.5px;color:#8A93A2;margin-top:2px">การกระจายพอร์ต ณ ปัจจุบัน</div>
+        </div>
+        <div id="chart-alloc" style="height:320px;width:100%"></div>
+      </div>
+      <div class="card" style="padding:22px 22px 14px">
+        <div style="margin-bottom:6px;padding:0 2px">
+          <div style="font-size:17px;font-weight:700;color:#0F172A;letter-spacing:-.01em">เงินไหลเข้า–ออก ต่อเดือน</div>
+          <div style="font-size:12.5px;color:#8A93A2;margin-top:2px">รายรับหักค่าใช้จ่ายแต่ละก้อน (Waterfall)</div>
+        </div>
+        <div id="chart-waterfall" style="height:320px;width:100%"></div>
+      </div>
+    </div>
+
+    <div class="card" style="padding:22px 22px 14px">
+      <div style="display:flex;align-items:flex-start;justify-content:space-between;gap:12px;margin-bottom:6px;padding:0 2px">
+        <div>
+          <div style="font-size:17px;font-weight:700;color:#0F172A;letter-spacing:-.01em">มูลค่าพอร์ตลงทุน</div>
+          <div style="font-size:12.5px;color:#8A93A2;margin-top:2px">ความผันผวนรายเดือน 24 เดือนล่าสุด (Candlestick)</div>
+        </div>
+        <div style="display:flex;gap:12px;font-size:12px;font-weight:600">
+          <span style="display:inline-flex;align-items:center;gap:5px;color:#0E9F6E"><span style="width:9px;height:9px;border-radius:2px;background:#10B981;display:inline-block"></span>เพิ่มขึ้น</span>
+          <span style="display:inline-flex;align-items:center;gap:5px;color:#E5484D"><span style="width:9px;height:9px;border-radius:2px;background:#F43F5E;display:inline-block"></span>ลดลง</span>
+        </div>
+      </div>
+      <div id="chart-candle" style="height:360px;width:100%"></div>
+    </div>
+
+    <div class="card" style="padding:24px">
+      <div style="margin-bottom:18px;padding:0 2px">
+        <div style="font-size:17px;font-weight:700;color:#0F172A;letter-spacing:-.01em">เป้าหมายการออม</div>
+        <div style="font-size:12.5px;color:#8A93A2;margin-top:2px">ความคืบหน้าสู่เป้าหมายแต่ละก้อน</div>
+      </div>
+      <div id="goals" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:24px 34px"></div>
+    </div>
+
+    <div style="text-align:center;font-size:12px;color:#A0A8B4;margin-top:4px">ข้อมูลจากฐานข้อมูล SQLite ของคุณเอง · แก้ไขได้ที่ปุ่ม “จัดการข้อมูล”</div>
+
+  </div>
+</div>
+
+<!-- ---- Admin drawer ---- -->
+<div class="overlay" id="admin">
+  <div class="drawer">
+    <div class="drawer-head">
+      <div>
+        <div class="section-title">จัดการข้อมูล</div>
+        <div class="muted">เพิ่ม แก้ไข หรือลบข้อมูล แล้วกด “บันทึก” — dashboard จะอัปเดตทันที</div>
+      </div>
+      <div style="display:flex;gap:8px;align-items:center">
+        <button class="btn btn-primary" id="save-all">💾 บันทึกทั้งหมด</button>
+        <div class="close-x" id="close-admin">×</div>
+      </div>
+    </div>
+    <div class="tabs" id="tabs"></div>
+    <div class="drawer-body" id="admin-body"></div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script src="./app.js"></script>
+</body>
+</html>

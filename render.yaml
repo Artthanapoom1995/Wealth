@@ -1,0 +1,15 @@
+# Render Blueprint — deploy with one click via "New + → Blueprint".
+# Database lives on Turso (set the two secrets below in the dashboard).
+services:
+  - type: web
+    name: wealth-dashboard
+    runtime: node
+    plan: free
+    buildCommand: npm install
+    startCommand: npm start
+    autoDeploy: true
+    envVars:
+      - key: TURSO_DATABASE_URL
+        sync: false   # set in dashboard (secret)
+      - key: TURSO_AUTH_TOKEN
+        sync: false   # set in dashboard (secret)

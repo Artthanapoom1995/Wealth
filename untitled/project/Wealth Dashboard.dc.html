@@ -1,0 +1,368 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Anuphan:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
+<script src="https://cdn.jsdelivr.net/npm/apexcharts@3.49.1/dist/apexcharts.min.js"></script>
+<style>
+  *{box-sizing:border-box}
+  html,body{margin:0;padding:0}
+  body{font-family:'Anuphan',sans-serif;background:#F5F6F9}
+  .apexcharts-tooltip{font-family:'Anuphan',sans-serif!important;border:1px solid #EEF0F4!important;box-shadow:0 8px 28px -8px rgba(16,24,40,.18)!important;border-radius:12px!important}
+  .apexcharts-tooltip-title{font-family:'Anuphan',sans-serif!important;font-weight:700!important}
+  .apexcharts-legend-text{font-family:'Anuphan',sans-serif!important;color:#475569!important}
+  @keyframes riseIn{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+</style>
+</helmet>
+<div style="min-height:100vh;background:#F5F6F9;background-image:radial-gradient(1200px 500px at 18% -8%,#E9EBFA 0%,rgba(245,246,249,0) 55%);font-family:'Anuphan',sans-serif;color:#0F172A;-webkit-font-smoothing:antialiased">
+  <div style="max-width:1280px;margin:0 auto;padding:30px 24px 64px;display:flex;flex-direction:column;gap:22px">
+
+    <div style="display:flex;align-items:flex-end;justify-content:space-between;gap:16px;flex-wrap:wrap">
+      <div>
+        <div style="font-size:12.5px;color:#8A93A2;font-weight:600;letter-spacing:.06em;text-transform:uppercase">ภาพรวมการเงิน · Wealth Overview</div>
+        <div style="font-size:26px;font-weight:800;color:#0F172A;letter-spacing:-.02em;margin-top:3px">พอร์ตของภูมิ</div>
+      </div>
+      <div style="display:flex;gap:8px">
+        <span style="display:inline-flex;align-items:center;gap:6px;background:#fff;border:1px solid #ECEEF2;color:#475569;font-size:13px;font-weight:600;padding:8px 13px;border-radius:999px;box-shadow:0 1px 2px rgba(16,24,40,.04)">📅 2022 – 2030</span>
+        <span style="display:inline-flex;align-items:center;gap:6px;background:#fff;border:1px solid #ECEEF2;color:#475569;font-size:13px;font-weight:600;padding:8px 13px;border-radius:999px;box-shadow:0 1px 2px rgba(16,24,40,.04)">฿ THB</span>
+      </div>
+    </div>
+
+    <div style="position:relative;overflow:hidden;border-radius:26px;padding:30px 32px;color:#fff;background:linear-gradient(135deg,#5B5BD6 0%,#4338CA 52%,#312E81 100%);box-shadow:0 26px 50px -20px rgba(67,56,202,.55);animation:riseIn .5s ease both">
+      <div style="position:absolute;top:-70px;right:-30px;width:280px;height:280px;border-radius:50%;background:radial-gradient(circle,rgba(255,255,255,.20),rgba(255,255,255,0) 70%)"></div>
+      <div style="position:absolute;bottom:-90px;left:32%;width:240px;height:240px;border-radius:50%;background:radial-gradient(circle,rgba(168,85,247,.40),rgba(168,85,247,0) 70%)"></div>
+      <div style="position:relative;display:flex;flex-wrap:wrap;gap:30px;justify-content:space-between;align-items:flex-end">
+        <div>
+          <div style="font-size:14px;opacity:.85;font-weight:600">มูลค่าสุทธิทั้งหมด (Net Worth)</div>
+          <div style="font-family:'Space Grotesk','Anuphan',sans-serif;font-size:56px;font-weight:700;letter-spacing:-.03em;line-height:1.02;margin-top:8px">฿2,100,000</div>
+          <div style="display:flex;align-items:center;gap:11px;margin-top:14px;flex-wrap:wrap">
+            <span style="display:inline-flex;align-items:center;gap:6px;background:rgba(255,255,255,.20);backdrop-filter:blur(6px);font-size:13.5px;font-weight:700;padding:5px 12px;border-radius:999px">↑ 18.4% ต่อปี</span>
+            <span style="opacity:.82;font-size:13px">ข้อมูล ณ มิ.ย. 2026</span>
+          </div>
+        </div>
+        <div style="display:flex;gap:30px;flex-wrap:wrap">
+          <div>
+            <div style="opacity:.82;font-size:12.5px;font-weight:600">สินทรัพย์รวม</div>
+            <div style="font-family:'Space Grotesk','Anuphan',sans-serif;font-size:23px;font-weight:700;margin-top:3px">฿2,280,000</div>
+          </div>
+          <div style="border-left:1px solid rgba(255,255,255,.22);padding-left:30px">
+            <div style="opacity:.82;font-size:12.5px;font-weight:600">หนี้สินรวม</div>
+            <div style="font-family:'Space Grotesk','Anuphan',sans-serif;font-size:23px;font-weight:700;margin-top:3px">฿180,000</div>
+          </div>
+          <div style="border-left:1px solid rgba(255,255,255,.22);padding-left:30px">
+            <div style="opacity:.82;font-size:12.5px;font-weight:600">คาดการณ์ปี 2030</div>
+            <div style="font-family:'Space Grotesk','Anuphan',sans-serif;font-size:23px;font-weight:700;margin-top:3px">฿6,050,000</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:14px">
+      <div style="background:#fff;border:1px solid #ECEEF2;border-radius:18px;padding:18px;box-shadow:0 1px 2px rgba(16,24,40,.04),0 10px 28px -16px rgba(16,24,40,.12)">
+        <div style="font-size:13px;color:#8A93A2;font-weight:600">สินทรัพย์รวม</div>
+        <div style="font-family:'Space Grotesk','Anuphan',sans-serif;font-size:25px;font-weight:700;color:#0F172A;letter-spacing:-.02em;margin-top:9px">฿2,280,000</div>
+        <div style="margin-top:11px;display:inline-flex;align-items:center;gap:5px;background:#E7F8F0;color:#0E9F6E;font-size:12px;font-weight:700;padding:3px 9px;border-radius:999px">↑ 12.6%</div>
+      </div>
+      <div style="background:#fff;border:1px solid #ECEEF2;border-radius:18px;padding:18px;box-shadow:0 1px 2px rgba(16,24,40,.04),0 10px 28px -16px rgba(16,24,40,.12)">
+        <div style="font-size:13px;color:#8A93A2;font-weight:600">หนี้สินรวม</div>
+        <div style="font-family:'Space Grotesk','Anuphan',sans-serif;font-size:25px;font-weight:700;color:#0F172A;letter-spacing:-.02em;margin-top:9px">฿180,000</div>
+        <div style="margin-top:11px;display:inline-flex;align-items:center;gap:5px;background:#E7F8F0;color:#0E9F6E;font-size:12px;font-weight:700;padding:3px 9px;border-radius:999px">↓ 8.2%</div>
+      </div>
+      <div style="background:#fff;border:1px solid #ECEEF2;border-radius:18px;padding:18px;box-shadow:0 1px 2px rgba(16,24,40,.04),0 10px 28px -16px rgba(16,24,40,.12)">
+        <div style="font-size:13px;color:#8A93A2;font-weight:600">รายรับเฉลี่ย/เดือน</div>
+        <div style="font-family:'Space Grotesk','Anuphan',sans-serif;font-size:25px;font-weight:700;color:#0F172A;letter-spacing:-.02em;margin-top:9px">฿85,000</div>
+        <div style="margin-top:11px;display:inline-flex;align-items:center;gap:5px;background:#E7F8F0;color:#0E9F6E;font-size:12px;font-weight:700;padding:3px 9px;border-radius:999px">↑ 6.3%</div>
+      </div>
+      <div style="background:#fff;border:1px solid #ECEEF2;border-radius:18px;padding:18px;box-shadow:0 1px 2px rgba(16,24,40,.04),0 10px 28px -16px rgba(16,24,40,.12)">
+        <div style="font-size:13px;color:#8A93A2;font-weight:600">รายจ่ายเฉลี่ย/เดือน</div>
+        <div style="font-family:'Space Grotesk','Anuphan',sans-serif;font-size:25px;font-weight:700;color:#0F172A;letter-spacing:-.02em;margin-top:9px">฿49,000</div>
+        <div style="margin-top:11px;display:inline-flex;align-items:center;gap:5px;background:#E7F8F0;color:#0E9F6E;font-size:12px;font-weight:700;padding:3px 9px;border-radius:999px">↓ 2.1%</div>
+      </div>
+      <div style="background:#fff;border:1px solid #ECEEF2;border-radius:18px;padding:18px;box-shadow:0 1px 2px rgba(16,24,40,.04),0 10px 28px -16px rgba(16,24,40,.12)">
+        <div style="font-size:13px;color:#8A93A2;font-weight:600">กระแสเงินสดสุทธิ/เดือน</div>
+        <div style="font-family:'Space Grotesk','Anuphan',sans-serif;font-size:25px;font-weight:700;color:#0F172A;letter-spacing:-.02em;margin-top:9px">฿36,000</div>
+        <div style="margin-top:11px;display:inline-flex;align-items:center;gap:5px;background:#E7F8F0;color:#0E9F6E;font-size:12px;font-weight:700;padding:3px 9px;border-radius:999px">↑ 14.0%</div>
+      </div>
+      <div style="background:#fff;border:1px solid #ECEEF2;border-radius:18px;padding:18px;box-shadow:0 1px 2px rgba(16,24,40,.04),0 10px 28px -16px rgba(16,24,40,.12)">
+        <div style="font-size:13px;color:#8A93A2;font-weight:600">อัตราการออม</div>
+        <div style="font-family:'Space Grotesk','Anuphan',sans-serif;font-size:25px;font-weight:700;color:#0F172A;letter-spacing:-.02em;margin-top:9px">42%</div>
+        <div style="margin-top:11px;display:inline-flex;align-items:center;gap:5px;background:#E7F8F0;color:#0E9F6E;font-size:12px;font-weight:700;padding:3px 9px;border-radius:999px">↑ 4.0 จุด</div>
+      </div>
+    </div>
+
+    <div style="background:#fff;border:1px solid #ECEEF2;border-radius:22px;padding:22px 22px 14px;box-shadow:0 1px 2px rgba(16,24,40,.04),0 14px 34px -18px rgba(16,24,40,.12)">
+      <div style="display:flex;align-items:flex-start;justify-content:space-between;gap:12px;margin-bottom:8px;padding:0 2px">
+        <div>
+          <div style="font-size:17px;font-weight:700;color:#0F172A;letter-spacing:-.01em">การเติบโตของความมั่งคั่ง</div>
+          <div style="font-size:12.5px;color:#8A93A2;margin-top:2px">สินทรัพย์สะสมรายเดือน 2022 → 2030 · แถบเทา = ช่วงคาดการณ์</div>
+        </div>
+        <div style="font-family:'Space Grotesk','Anuphan',sans-serif;font-size:13px;font-weight:700;color:#0E9F6E;background:#E7F8F0;padding:5px 11px;border-radius:999px">+188% สะสม</div>
+      </div>
+      <div id="chart-networth" style="height:430px;width:100%"></div>
+    </div>
+
+    <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(460px,1fr));gap:22px">
+      <div style="background:#fff;border:1px solid #ECEEF2;border-radius:22px;padding:22px 22px 14px;box-shadow:0 1px 2px rgba(16,24,40,.04),0 14px 34px -18px rgba(16,24,40,.12)">
+        <div style="margin-bottom:6px;padding:0 2px">
+          <div style="font-size:17px;font-weight:700;color:#0F172A;letter-spacing:-.01em">กระแสเงินสดสุทธิรายเดือน</div>
+          <div style="font-size:12.5px;color:#8A93A2;margin-top:2px">เงินเหลือเก็บต่อเดือน · movement ถึงปี 2030</div>
+        </div>
+        <div id="chart-trend" style="height:300px;width:100%"></div>
+      </div>
+      <div style="background:#fff;border:1px solid #ECEEF2;border-radius:22px;padding:22px 22px 14px;box-shadow:0 1px 2px rgba(16,24,40,.04),0 14px 34px -18px rgba(16,24,40,.12)">
+        <div style="margin-bottom:6px;padding:0 2px">
+          <div style="font-size:17px;font-weight:700;color:#0F172A;letter-spacing:-.01em">รายรับ vs รายจ่าย รายปี</div>
+          <div style="font-size:12.5px;color:#8A93A2;margin-top:2px">เปรียบเทียบทั้งปี + เงินออมสุทธิ (เส้น)</div>
+        </div>
+        <div id="chart-incexp" style="height:300px;width:100%"></div>
+      </div>
+    </div>
+
+    <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(460px,1fr));gap:22px">
+      <div style="background:#fff;border:1px solid #ECEEF2;border-radius:22px;padding:22px 22px 14px;box-shadow:0 1px 2px rgba(16,24,40,.04),0 14px 34px -18px rgba(16,24,40,.12)">
+        <div style="margin-bottom:6px;padding:0 2px">
+          <div style="font-size:17px;font-weight:700;color:#0F172A;letter-spacing:-.01em">สัดส่วนสินทรัพย์</div>
+          <div style="font-size:12.5px;color:#8A93A2;margin-top:2px">การกระจายพอร์ต ณ ปัจจุบัน</div>
+        </div>
+        <div id="chart-alloc" style="height:320px;width:100%"></div>
+      </div>
+      <div style="background:#fff;border:1px solid #ECEEF2;border-radius:22px;padding:22px 22px 14px;box-shadow:0 1px 2px rgba(16,24,40,.04),0 14px 34px -18px rgba(16,24,40,.12)">
+        <div style="margin-bottom:6px;padding:0 2px">
+          <div style="font-size:17px;font-weight:700;color:#0F172A;letter-spacing:-.01em">เงินไหลเข้า–ออก ต่อเดือน</div>
+          <div style="font-size:12.5px;color:#8A93A2;margin-top:2px">รายรับหักค่าใช้จ่ายแต่ละก้อน (Waterfall)</div>
+        </div>
+        <div id="chart-waterfall" style="height:320px;width:100%"></div>
+      </div>
+    </div>
+
+    <div style="background:#fff;border:1px solid #ECEEF2;border-radius:22px;padding:22px 22px 14px;box-shadow:0 1px 2px rgba(16,24,40,.04),0 14px 34px -18px rgba(16,24,40,.12)">
+      <div style="display:flex;align-items:flex-start;justify-content:space-between;gap:12px;margin-bottom:6px;padding:0 2px">
+        <div>
+          <div style="font-size:17px;font-weight:700;color:#0F172A;letter-spacing:-.01em">มูลค่าพอร์ตลงทุน</div>
+          <div style="font-size:12.5px;color:#8A93A2;margin-top:2px">ความผันผวนรายเดือน 24 เดือนล่าสุด (Candlestick)</div>
+        </div>
+        <div style="display:flex;gap:12px;font-size:12px;font-weight:600">
+          <span style="display:inline-flex;align-items:center;gap:5px;color:#0E9F6E"><span style="width:9px;height:9px;border-radius:2px;background:#10B981;display:inline-block"></span>เพิ่มขึ้น</span>
+          <span style="display:inline-flex;align-items:center;gap:5px;color:#E5484D"><span style="width:9px;height:9px;border-radius:2px;background:#F43F5E;display:inline-block"></span>ลดลง</span>
+        </div>
+      </div>
+      <div id="chart-candle" style="height:360px;width:100%"></div>
+    </div>
+
+    <div style="background:#fff;border:1px solid #ECEEF2;border-radius:22px;padding:24px;box-shadow:0 1px 2px rgba(16,24,40,.04),0 14px 34px -18px rgba(16,24,40,.12)">
+      <div style="margin-bottom:18px;padding:0 2px">
+        <div style="font-size:17px;font-weight:700;color:#0F172A;letter-spacing:-.01em">เป้าหมายการออม</div>
+        <div style="font-size:12.5px;color:#8A93A2;margin-top:2px">ความคืบหน้าสู่เป้าหมายแต่ละก้อน</div>
+      </div>
+      <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:24px 34px">
+        <div>
+          <div style="display:flex;justify-content:space-between;align-items:baseline;margin-bottom:9px">
+            <span style="font-weight:600;color:#0F172A;font-size:14.5px">💰 กองทุนฉุกเฉิน</span>
+            <span style="font-family:'Space Grotesk','Anuphan',sans-serif;font-size:13px;color:#8A93A2">฿300,000 <span style="color:#C2C8D0">/ ฿300,000</span></span>
+          </div>
+          <div style="height:12px;background:#F0F2F5;border-radius:999px;overflow:hidden"><div style="height:100%;width:100%;background:linear-gradient(90deg,#10B981,#34D399);border-radius:999px"></div></div>
+          <div style="text-align:right;font-size:12px;color:#0E9F6E;font-weight:700;margin-top:5px">100% · สำเร็จ 🎉</div>
+        </div>
+        <div>
+          <div style="display:flex;justify-content:space-between;align-items:baseline;margin-bottom:9px">
+            <span style="font-weight:600;color:#0F172A;font-size:14.5px">🏠 ดาวน์บ้าน</span>
+            <span style="font-family:'Space Grotesk','Anuphan',sans-serif;font-size:13px;color:#8A93A2">฿850,000 <span style="color:#C2C8D0">/ ฿1,500,000</span></span>
+          </div>
+          <div style="height:12px;background:#F0F2F5;border-radius:999px;overflow:hidden"><div style="height:100%;width:57%;background:linear-gradient(90deg,#5B5BD6,#818CF8);border-radius:999px"></div></div>
+          <div style="text-align:right;font-size:12px;color:#5B5BD6;font-weight:700;margin-top:5px">57%</div>
+        </div>
+        <div>
+          <div style="display:flex;justify-content:space-between;align-items:baseline;margin-bottom:9px">
+            <span style="font-weight:600;color:#0F172A;font-size:14.5px">🌴 เกษียณ (FIRE)</span>
+            <span style="font-family:'Space Grotesk','Anuphan',sans-serif;font-size:13px;color:#8A93A2">฿2,100,000 <span style="color:#C2C8D0">/ ฿10,000,000</span></span>
+          </div>
+          <div style="height:12px;background:#F0F2F5;border-radius:999px;overflow:hidden"><div style="height:100%;width:21%;background:linear-gradient(90deg,#A855F7,#C084FC);border-radius:999px"></div></div>
+          <div style="text-align:right;font-size:12px;color:#A855F7;font-weight:700;margin-top:5px">21%</div>
+        </div>
+        <div>
+          <div style="display:flex;justify-content:space-between;align-items:baseline;margin-bottom:9px">
+            <span style="font-weight:600;color:#0F172A;font-size:14.5px">✈️ เที่ยวญี่ปุ่น</span>
+            <span style="font-family:'Space Grotesk','Anuphan',sans-serif;font-size:13px;color:#8A93A2">฿80,000 <span style="color:#C2C8D0">/ ฿120,000</span></span>
+          </div>
+          <div style="height:12px;background:#F0F2F5;border-radius:999px;overflow:hidden"><div style="height:100%;width:67%;background:linear-gradient(90deg,#F59E0B,#FBBF24);border-radius:999px"></div></div>
+          <div style="text-align:right;font-size:12px;color:#D97706;font-weight:700;margin-top:5px">67%</div>
+        </div>
+      </div>
+    </div>
+
+    <div style="text-align:center;font-size:12px;color:#A0A8B4;margin-top:4px">ข้อมูลตัวอย่างเพื่อการสาธิต · อัปเดต มิ.ย. 2026</div>
+
+  </div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props="{&quot;$preview&quot;:{&quot;width&quot;:1280,&quot;height&quot;:1000},&quot;accent&quot;:{&quot;editor&quot;:&quot;enum&quot;,&quot;options&quot;:[&quot;iris&quot;,&quot;ocean&quot;,&quot;emerald&quot;,&quot;sunset&quot;],&quot;default&quot;:&quot;iris&quot;,&quot;tsType&quot;:&quot;string&quot;},&quot;showProjection&quot;:{&quot;editor&quot;:&quot;boolean&quot;,&quot;default&quot;:true,&quot;tsType&quot;:&quot;boolean&quot;}}">
+class Component extends DCLogic {
+  constructor(props){
+    super(props);
+    this.data = this.build();
+  }
+  build(){
+    const N=108, nowIdx=53;
+    const ts=[]; for(let i=0;i<N;i++){const y=2022+Math.floor(i/12),m=i%12; ts.push(Date.UTC(y,m,1));}
+    const mk=(s,n,e,amp)=>{const a=[];for(let i=0;i<N;i++){let v;if(i<=nowIdx){const t=i/nowIdx;v=s+(n-s)*Math.pow(t,1.12);v+=Math.sin(i*0.6)*amp+Math.sin(i*0.27+1)*amp*0.5;}else{const t=(i-nowIdx)/(N-1-nowIdx);v=n+(e-n)*t;}a.push(Math.max(0,Math.round(v/100)*100));}return a;};
+    const cash=mk(120000,450000,700000,16000);
+    const save=mk(50000,350000,1100000,12000);
+    const inv =mk(380000,1200000,3400000,55000);
+    const cry =mk(40000,280000,900000,30000);
+    const debt=mk(300000,180000,50000,9000);
+    const net=ts.map((_,i)=>cash[i]+save[i]+inv[i]+cry[i]-debt[i]);
+    const flow=mk(8000,36000,62000,3500);
+    const candle=[];let prev=600000;
+    for(let i=0;i<24;i++){const t=i/23;const trend=620000+(1200000-620000)*t;const o=prev;const drift=Math.sin(i*0.9)*42000+Math.sin(i*0.42+0.5)*55000;const c=Math.round((trend+drift)/100)*100;const h=Math.round((Math.max(o,c)+Math.abs(Math.sin(i*1.7))*36000+14000)/100)*100;const l=Math.round((Math.min(o,c)-Math.abs(Math.cos(i*1.3))*32000-11000)/100)*100;const y=2024+Math.floor((6+i)/12),m=(6+i)%12;candle.push({x:Date.UTC(y,m,1),y:[o,h,l,c]});prev=c;}
+    const years=['2022','2023','2024','2025','2026','2027','2028','2029','2030'];
+    const income=[720000,840000,960000,1020000,1080000,1200000,1320000,1440000,1560000];
+    const expense=[560000,600000,640000,660000,680000,720000,760000,800000,840000];
+    const netY=income.map((v,i)=>v-expense[i]);
+    const wf={cats:['รายรับ','ที่อยู่อาศัย','อาหาร','เดินทาง','ช้อปปิ้ง','ออม/ลงทุน','อื่นๆ','คงเหลือ'],
+              inc:[85000,0,0,0,0,0,0,16000],
+              dec:[0,18000,12000,6000,8000,20000,5000,0],
+              base:[0,67000,55000,49000,41000,21000,16000,0]};
+    return {ts,cash,save,inv,cry,debt,net,flow,candle,years,income,expense,netY,wf,nowIdx,N};
+  }
+  accent(){const m={iris:['#5B5BD6','#3F3FB0'],ocean:['#0EA5E9','#0369A1'],emerald:['#10B981','#047857'],sunset:['#F97316','#C2410C']};return m[this.props.accent]||m.iris;}
+  componentDidMount(){this.render2();}
+  componentDidUpdate(p){if(p.accent!==this.props.accent||p.showProjection!==this.props.showProjection){this.destroy();this.render2();}}
+  componentWillUnmount(){this.destroy();}
+  destroy(){(this._ch||[]).forEach(c=>{try{c.destroy();}catch(e){}});this._ch=[];}
+  render2(){
+    if(!window.ApexCharts){this._t=setTimeout(()=>this.render2(),120);return;}
+    const A=window.ApexCharts, d=this.data, ac=this.accent();
+    const proj=this.props.showProjection!==false;
+    const end=proj? d.N : d.nowIdx+1;
+    this._ch=[];
+    const FONT="'Anuphan',sans-serif";
+    const baht=v=>(v==null?'':'฿'+Math.round(v).toLocaleString('en-US'));
+    const compact=v=>{const a=Math.abs(v);if(a>=1e6)return (v/1e6).toFixed(a>=1e7?1:2).replace(/\.?0+$/,'')+' ล.';if(a>=1e3)return Math.round(v/1e3)+'k';return ''+Math.round(v);};
+    const cut=arr=>arr.slice(0,end);
+    const tsC=cut(d.ts);
+    const baseGrid={borderColor:'#EEF0F4',strokeDashArray:4,padding:{left:6,right:10}};
+    const baseChart=t=>({type:t,height:'100%',width:'100%',fontFamily:FONT,foreColor:'#64748B',toolbar:{show:false},zoom:{enabled:false},animations:{enabled:true,speed:500},parentHeightOffset:0});
+    const dtX={type:'datetime',categories:tsC,tickAmount:9,labels:{format:'yyyy',style:{fontFamily:FONT,fontSize:'11px'}},axisBorder:{show:false},axisTicks:{show:false}};
+    const projAnno=proj?{xaxis:[
+      {x:d.ts[d.nowIdx],x2:d.ts[d.N-1],fillColor:'#64748B',opacity:0.05,label:{text:'คาดการณ์',position:'top',orientation:'horizontal',offsetY:-2,style:{color:'#94A3B8',background:'transparent',fontFamily:FONT,fontSize:'11px',fontWeight:700}}},
+      {x:d.ts[d.nowIdx],borderColor:'#94A3B8',strokeDashArray:4,label:{text:'วันนี้',style:{color:'#fff',background:'#475569',fontFamily:FONT,fontSize:'11px'}}}
+    ]}:{};
+
+    // 1) Net worth stacked area + net line (solid actual / dashed projection)
+    const netA=d.net.map((v,i)=>i<=d.nowIdx?v:null), netP=d.net.map((v,i)=>i>=d.nowIdx?v:null);
+    const c1=new A(document.querySelector('#chart-networth'),{
+      chart:{...baseChart('area'),stacked:true},
+      series:[
+        {name:'เงินสด',type:'area',data:cut(d.cash)},
+        {name:'เงินออม',type:'area',data:cut(d.save)},
+        {name:'การลงทุน',type:'area',data:cut(d.inv)},
+        {name:'คริปโต',type:'area',data:cut(d.cry)},
+        {name:'มูลค่าสุทธิ',type:'line',data:cut(netA)},
+        {name:'คาดการณ์',type:'line',data:cut(netP)}
+      ],
+      colors:['#38BDF8','#F59E0B',ac[0],'#A855F7','#0F172A','#0F172A'],
+      stroke:{width:[1,1,1,1,3,3],dashArray:[0,0,0,0,0,6],curve:'smooth'},
+      fill:{type:['gradient','gradient','gradient','gradient','solid','solid'],gradient:{opacityFrom:0.55,opacityTo:0.10,shadeIntensity:0.5}},
+      dataLabels:{enabled:false},
+      markers:{size:0},
+      grid:baseGrid,
+      legend:{position:'bottom',fontFamily:FONT,markers:{radius:4},itemMargin:{horizontal:9}},
+      xaxis:dtX,
+      yaxis:{labels:{formatter:compact,style:{fontFamily:FONT,fontSize:'11px'}}},
+      tooltip:{x:{format:'MMM yyyy'},y:{formatter:baht}},
+      annotations:projAnno
+    });
+    c1.render();this._ch.push(c1);
+
+    // 2) Monthly net cashflow area (movement)
+    const fA=d.flow.map((v,i)=>i<=d.nowIdx?v:null), fP=d.flow.map((v,i)=>i>=d.nowIdx?v:null);
+    const c2=new A(document.querySelector('#chart-trend'),{
+      chart:baseChart('area'),
+      series:[{name:'กระแสเงินสด',data:cut(fA)},{name:'คาดการณ์',data:cut(fP)}],
+      colors:[ac[0],ac[0]],
+      stroke:{width:[3,3],dashArray:[0,6],curve:'smooth'},
+      fill:{type:['gradient','solid'],gradient:{opacityFrom:0.45,opacityTo:0.04}},
+      dataLabels:{enabled:false},markers:{size:0},
+      grid:baseGrid,
+      legend:{show:false},
+      xaxis:dtX,
+      yaxis:{labels:{formatter:compact,style:{fontFamily:FONT,fontSize:'11px'}}},
+      tooltip:{x:{format:'MMM yyyy'},y:{formatter:baht}},
+      annotations:projAnno
+    });
+    c2.render();this._ch.push(c2);
+
+    // 3) Yearly income vs expense + net line
+    const yAnno=proj?{xaxis:[{x:'2026.5',x2:'2030',fillColor:'#64748B',opacity:0.05,label:{text:'คาดการณ์',position:'top',style:{color:'#94A3B8',background:'transparent',fontFamily:FONT,fontSize:'11px',fontWeight:700}}}]}:{};
+    const c3=new A(document.querySelector('#chart-incexp'),{
+      chart:baseChart('bar'),
+      series:[{name:'รายรับ',type:'column',data:d.income},{name:'รายจ่าย',type:'column',data:d.expense},{name:'เงินออมสุทธิ',type:'line',data:d.netY}],
+      colors:['#10B981','#F43F5E',ac[0]],
+      plotOptions:{bar:{columnWidth:'58%',borderRadius:5,borderRadiusApplication:'end'}},
+      stroke:{width:[0,0,3],curve:'smooth'},
+      markers:{size:[0,0,4],colors:[ac[0]],strokeColors:'#fff',strokeWidth:2},
+      dataLabels:{enabled:false},
+      grid:baseGrid,
+      legend:{position:'bottom',fontFamily:FONT,markers:{radius:4},itemMargin:{horizontal:9}},
+      xaxis:{categories:d.years,labels:{style:{fontFamily:FONT,fontSize:'11px'}},axisBorder:{show:false},axisTicks:{show:false}},
+      yaxis:{labels:{formatter:compact,style:{fontFamily:FONT,fontSize:'11px'}}},
+      tooltip:{y:{formatter:baht}},
+      annotations:proj?yAnno:{}
+    });
+    c3.render();this._ch.push(c3);
+
+    // 4) Allocation donut
+    const ni=d.nowIdx;
+    const c4=new A(document.querySelector('#chart-alloc'),{
+      chart:baseChart('donut'),
+      series:[d.cash[ni],d.save[ni],d.inv[ni],d.cry[ni]],
+      labels:['เงินสด','เงินออม','การลงทุน','คริปโต'],
+      colors:['#38BDF8','#F59E0B',ac[0],'#A855F7'],
+      stroke:{width:2,colors:['#fff']},
+      dataLabels:{enabled:true,formatter:v=>v.toFixed(0)+'%',style:{fontFamily:FONT,fontSize:'12px',fontWeight:700},dropShadow:{enabled:false}},
+      plotOptions:{pie:{donut:{size:'68%',labels:{show:true,total:{show:true,label:'สินทรัพย์รวม',fontFamily:FONT,fontSize:'13px',color:'#8A93A2',formatter:()=>'฿2.28 ล.'},value:{fontFamily:"'Space Grotesk','Anuphan',sans-serif",fontSize:'22px',fontWeight:700,color:'#0F172A',formatter:v=>baht(v)}}}}},
+      legend:{position:'bottom',fontFamily:FONT,markers:{radius:4},itemMargin:{horizontal:8}},
+      tooltip:{y:{formatter:baht}}
+    });
+    c4.render();this._ch.push(c4);
+
+    // 5) Waterfall
+    const c5=new A(document.querySelector('#chart-waterfall'),{
+      chart:{...baseChart('bar'),stacked:true},
+      series:[{name:'base',data:d.wf.base},{name:'จ่ายออก',data:d.wf.dec},{name:'เข้า/คงเหลือ',data:d.wf.inc}],
+      colors:['rgba(0,0,0,0)','#F43F5E','#10B981'],
+      plotOptions:{bar:{columnWidth:'62%',borderRadius:4,borderRadiusApplication:'end'}},
+      dataLabels:{enabled:true,enabledOnSeries:[1,2],formatter:v=>v?compact(v):'',style:{fontFamily:FONT,fontSize:'10.5px',fontWeight:700,colors:['#fff']}},
+      grid:baseGrid,
+      legend:{show:false},
+      xaxis:{categories:d.wf.cats,labels:{rotate:-30,rotateAlways:true,style:{fontFamily:FONT,fontSize:'10.5px'}},axisBorder:{show:false},axisTicks:{show:false}},
+      yaxis:{labels:{formatter:compact,style:{fontFamily:FONT,fontSize:'11px'}}},
+      tooltip:{enabled:true,shared:false,y:{formatter:(v,o)=>o.seriesIndex===0?'':baht(v)}}
+    });
+    c5.render();this._ch.push(c5);
+
+    // 6) Candlestick
+    const c6=new A(document.querySelector('#chart-candle'),{
+      chart:baseChart('candlestick'),
+      series:[{data:d.candle}],
+      plotOptions:{candlestick:{colors:{upward:'#10B981',downward:'#F43F5E'},wick:{useFillColor:true}}},
+      grid:baseGrid,
+      xaxis:{type:'datetime',labels:{format:'MMM yy',style:{fontFamily:FONT,fontSize:'11px'}},axisBorder:{show:false},axisTicks:{show:false}},
+      yaxis:{labels:{formatter:compact,style:{fontFamily:FONT,fontSize:'11px'}},tooltip:{enabled:true}},
+      tooltip:{x:{format:'MMM yyyy'}}
+    });
+    c6.render();this._ch.push(c6);
+  }
+  renderVals(){return {};}
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,11 @@
+node_modules/
+# local SQLite files (production uses Turso)
+db/*.db
+db/*.db-*
+db/*.sqlite
+# secrets
+.env
+.env.local
+# misc
+.DS_Store
+npm-debug.log*
