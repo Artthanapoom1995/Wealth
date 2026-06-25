@@ -1,24 +1,95 @@
 'use strict';
 const path = require('path');
 const express = require('express');
+const compression = require('compression');
 const { all, get, run, ensureSchema, isRemote, url } = require('./db');
 const { seed } = require('./db/seed');
 
 const app = express();
 const PORT = process.env.PORT || 3000;
 
-app.use(express.json());
-app.use(express.static(path.join(__dirname, 'public')));
+app.disable('x-powered-by');
+app.set('trust proxy', 1); // Render/Vercel run behind a proxy
+
+// Security headers. CSP is permissive enough for the jsDelivr + Google Fonts
+// CDNs the page uses; frame-ancestors is intentionally left open so the app
+// can be embedded in dev preview tools. No inline scripts are used.
+app.use((_req, res, next) => {
+  res.setHeader('X-Content-Type-Options', 'nosniff');
+  res.setHeader('Referrer-Policy', 'strict-origin-when-cross-origin');
+  res.setHeader('Permissions-Policy', 'geolocation=(), microphone=(), camera=()');
+  res.setHeader(
+    'Content-Security-Policy',
+    [
+      "default-src 'self'",
+      "script-src 'self' https://cdn.jsdelivr.net",
+      "style-src 'self' 'unsafe-inline' https://fonts.googleapis.com",
+      "font-src 'self' https://fonts.gstatic.com",
+      "img-src 'self' data:",
+      "connect-src 'self'",
+      "manifest-src 'self'",
+      "base-uri 'self'",
+      "form-action 'self'",
+    ].join('; ')
+  );
+  next();
+});
+
+app.use(compression());
+app.use(express.json({ limit: '512kb' }));
+app.use(express.static(path.join(__dirname, 'public'), { etag: true, maxAge: '1h' }));
+
+// ----------------------------------------------------------------------------
+// Field specs (drive both SQL and validation/coercion)
+// ----------------------------------------------------------------------------
+const MONTH_RE = /^\d{4}-(0[1-9]|1[0-2])(-\d{2})?$/;
+
+function coerce(field, value) {
+  const { name, type, required } = field;
+  if (value === undefined || value === null || value === '') {
+    if (required) throw new Error(`field "${name}" is required`);
+    if (type === 'num' || type === 'int') return 0;
+    if (type === 'text') return '';
+    if (type === 'month' || type === 'enum') throw new Error(`field "${name}" is required`);
+  }
+  switch (type) {
+    case 'num': {
+      const n = Number(value);
+      if (!Number.isFinite(n)) throw new Error(`field "${name}" must be a number`);
+      return n;
+    }
+    case 'int': {
+      const n = parseInt(value, 10);
+      if (!Number.isFinite(n)) throw new Error(`field "${name}" must be an integer`);
+      return n;
+    }
+    case 'month': {
+      const s = String(value);
+      if (!MONTH_RE.test(s)) throw new Error(`field "${name}" must be YYYY-MM`);
+      return s.length === 7 ? s + '-01' : s;
+    }
+    case 'enum':
+      if (!field.values.includes(value)) throw new Error(`field "${name}" must be one of ${field.values.join(', ')}`);
+      return value;
+    case 'text':
+    default: {
+      const s = String(value).trim();
+      if (required && !s) throw new Error(`field "${name}" is required`);
+      return s;
+    }
+  }
+}
 
 // ----------------------------------------------------------------------------
 // Generic CRUD resource factory
 // ----------------------------------------------------------------------------
 function crud(resource, table, fields, orderBy) {
   const r = express.Router();
-  const cols = fields.join(',');
-  const placeholders = fields.map(() => '?').join(',');
-  const setClause = fields.map((f) => `${f}=?`).join(',');
-  const pick = (body) => fields.map((f) => (body ? body[f] : undefined));
+  const names = fields.map((f) => f.name);
+  const cols = names.join(',');
+  const placeholders = names.map(() => '?').join(',');
+  const setClause = names.map((n) => `${n}=?`).join(',');
+  const build = (body) => fields.map((f) => coerce(f, body ? body[f.name] : undefined));
 
   r.get('/', async (_req, res, next) => {
     try { res.json(await all(`SELECT * FROM ${table} ORDER BY ${orderBy}`)); } catch (e) { next(e); }
@@ -32,19 +103,23 @@ function crud(resource, table, fields, orderBy) {
     } catch (e) { next(e); }
   });
 
-  r.post('/', async (req, res) => {
+  r.post('/', async (req, res, next) => {
+    let values;
+    try { values = build(req.body); } catch (e) { return res.status(400).json({ error: e.message }); }
     try {
-      const info = await run(`INSERT INTO ${table} (${cols}) VALUES (${placeholders})`, pick(req.body));
+      const info = await run(`INSERT INTO ${table} (${cols}) VALUES (${placeholders})`, values);
       res.status(201).json(await get(`SELECT * FROM ${table} WHERE id=?`, [info.lastInsertRowid]));
-    } catch (e) { res.status(400).json({ error: e.message }); }
+    } catch (e) { next(e); }
   });
 
-  r.put('/:id', async (req, res) => {
+  r.put('/:id', async (req, res, next) => {
+    let values;
+    try { values = build(req.body); } catch (e) { return res.status(400).json({ error: e.message }); }
     try {
-      const info = await run(`UPDATE ${table} SET ${setClause} WHERE id=?`, [...pick(req.body), req.params.id]);
+      const info = await run(`UPDATE ${table} SET ${setClause} WHERE id=?`, [...values, req.params.id]);
       if (!info.changes) return res.status(404).json({ error: 'not found' });
       res.json(await get(`SELECT * FROM ${table} WHERE id=?`, [req.params.id]));
-    } catch (e) { res.status(400).json({ error: e.message }); }
+    } catch (e) { next(e); }
   });
 
   r.delete('/:id', async (req, res, next) => {
@@ -58,15 +133,43 @@ function crud(resource, table, fields, orderBy) {
   app.use(`/api/${resource}`, r);
 }
 
-crud('snapshots', 'snapshots', ['month', 'cash', 'savings', 'investment', 'crypto', 'debt', 'net_flow'], 'month');
-crud('yearly', 'yearly', ['year', 'income', 'expense'], 'year');
-crud('candles', 'candles', ['month', 'open', 'high', 'low', 'close'], 'month');
-crud('budget', 'budget', ['sort', 'category', 'type', 'amount'], 'sort, id');
-crud('goals', 'goals', ['sort', 'name', 'emoji', 'current', 'target', 'color', 'color2'], 'sort, id');
+crud('snapshots', 'snapshots', [
+  { name: 'month', type: 'month', required: true },
+  { name: 'cash', type: 'num' }, { name: 'savings', type: 'num' }, { name: 'investment', type: 'num' },
+  { name: 'crypto', type: 'num' }, { name: 'debt', type: 'num' }, { name: 'net_flow', type: 'num' },
+], 'month');
+
+crud('yearly', 'yearly', [
+  { name: 'year', type: 'int', required: true },
+  { name: 'income', type: 'num' }, { name: 'expense', type: 'num' },
+], 'year');
+
+crud('candles', 'candles', [
+  { name: 'month', type: 'month', required: true },
+  { name: 'open', type: 'num', required: true }, { name: 'high', type: 'num', required: true },
+  { name: 'low', type: 'num', required: true }, { name: 'close', type: 'num', required: true },
+], 'month');
+
+crud('budget', 'budget', [
+  { name: 'sort', type: 'int' },
+  { name: 'category', type: 'text', required: true },
+  { name: 'type', type: 'enum', values: ['income', 'expense'], required: true },
+  { name: 'amount', type: 'num' },
+], 'sort, id');
+
+crud('goals', 'goals', [
+  { name: 'sort', type: 'int' },
+  { name: 'name', type: 'text', required: true },
+  { name: 'emoji', type: 'text' },
+  { name: 'current', type: 'num' }, { name: 'target', type: 'num' },
+  { name: 'color', type: 'text' }, { name: 'color2', type: 'text' },
+], 'sort, id');
 
 // ----------------------------------------------------------------------------
 // Meta (key/value settings)
 // ----------------------------------------------------------------------------
+const META_KEYS = new Set(['owner_name', 'as_of', 'accent', 'show_projection', 'currency', 'range_label']);
+
 async function getMeta() {
   const rows = await all('SELECT key,value FROM meta');
   return Object.fromEntries(rows.map((x) => [x.key, x.value]));
@@ -78,7 +181,7 @@ app.get('/api/meta', async (_req, res, next) => {
 
 app.put('/api/meta', async (req, res, next) => {
   try {
-    const entries = Object.entries(req.body || {});
+    const entries = Object.entries(req.body || {}).filter(([k]) => META_KEYS.has(k));
     if (entries.length) {
       await Promise.all(entries.map(([k, v]) =>
         run('INSERT INTO meta (key,value) VALUES (?,?) ON CONFLICT(key) DO UPDATE SET value=excluded.value', [k, String(v)])
@@ -162,6 +265,19 @@ app.get('/api/dashboard', async (_req, res, next) => {
     res.json({ meta, nowIdx, snapshots: snaps, yearly, candles, budget, goals, kpis });
   } catch (e) { next(e); }
 });
+
+// Health check — for uptime monitors (keep-awake) and platform probes.
+app.get('/healthz', async (_req, res) => {
+  try {
+    await get('SELECT 1 AS ok');
+    res.json({ status: 'ok', db: isRemote ? 'turso' : 'local', time: new Date().toISOString() });
+  } catch (e) {
+    res.status(503).json({ status: 'degraded', error: e.message });
+  }
+});
+
+// Unknown API routes → JSON 404 (instead of falling through to static).
+app.use('/api', (_req, res) => res.status(404).json({ error: 'not found' }));
 
 // Centralised error handler.
 app.use((err, _req, res, _next) => {

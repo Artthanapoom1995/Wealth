@@ -13,7 +13,11 @@
       "Bash(git init *)",
       "Bash(git config *)",
       "Bash(git add *)",
-      "Bash(git -c commit.gpgsign=false commit -q -m 'Wealth Dashboard: Express + libSQL/Turso, CRUD admin, mobile-responsive *)"
+      "Bash(git -c commit.gpgsign=false commit -q -m 'Wealth Dashboard: Express + libSQL/Turso, CRUD admin, mobile-responsive *)",
+      "Bash(gh auth *)",
+      "Bash(gh --version)",
+      "PowerShell(npm install compression 2>&1)",
+      "Bash(git -c commit.gpgsign=false commit -q -m 'Production hardening: validation, security headers, compression, health check, PWA icons, loading/error UI *)"
     ]
   }
 }

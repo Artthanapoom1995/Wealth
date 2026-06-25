@@ -443,6 +443,9 @@ function renderSettings() {
 }
 
 async function saveAll() {
+  const btn = $('#save-all');
+  const label = btn.textContent;
+  btn.disabled = true; btn.style.opacity = '.6'; btn.style.cursor = 'wait'; btn.textContent = '⏳ กำลังบันทึก…';
   try {
     for (const id of Object.keys(RESOURCES)) {
       const cfg = RESOURCES[id], st = adminState[id];
@@ -461,6 +464,8 @@ async function saveAll() {
   } catch (e) {
     toast('บันทึกไม่สำเร็จ: ' + e.message);
     console.error(e);
+  } finally {
+    btn.disabled = false; btn.style.opacity = ''; btn.style.cursor = ''; btn.textContent = label;
   }
 }
 
@@ -471,5 +476,24 @@ $('#open-admin').addEventListener('click', openAdmin);
 $('#close-admin').addEventListener('click', () => $('#admin').classList.remove('open'));
 $('#admin').addEventListener('click', (e) => { if (e.target.id === 'admin') $('#admin').classList.remove('open'); });
 $('#save-all').addEventListener('click', saveAll);
+document.addEventListener('keydown', (e) => { if (e.key === 'Escape') $('#admin').classList.remove('open'); });
 
-loadDashboard().catch((e) => { console.error(e); toast('โหลดข้อมูลไม่สำเร็จ: ' + e.message); });
+// Boot: load dashboard, manage the loading/error overlay (handles Render
+// free-tier cold starts gracefully — first request can take ~30s).
+async function boot() {
+  const el = $('#boot');
+  el.classList.remove('error');
+  el.querySelector('.msg').textContent = 'กำลังโหลดข้อมูล…';
+  try {
+    await loadDashboard();
+    el.classList.add('hide');
+    setTimeout(() => { el.style.display = 'none'; }, 400);
+  } catch (e) {
+    console.error(e);
+    $('#boot-err-msg').textContent = e.message || 'เซิร์ฟเวอร์ไม่ตอบสนอง';
+    el.classList.add('error');
+  }
+}
+$('#boot-retry').addEventListener('click', () => { $('#boot').style.display = 'flex'; boot(); });
+
+boot();
